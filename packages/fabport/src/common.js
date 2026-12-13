@@ -92,17 +92,21 @@ export function ancestors(refs, map) {
   return [...found].sort();
 }
 export function pathTo(from, targets, children) {
-  const queue = [[from]],
-    seen = new Set([from]);
+  const queue = [from];
+  const parent = new Map([[from, null]]);
   for (let i = 0; i < queue.length; i++) {
-    const path = queue[i],
-      last = path.at(-1);
-    if (targets.has(last)) return path;
-    for (const child of children.get(last) ?? [])
-      if (!seen.has(child)) {
-        seen.add(child);
-        queue.push([...path, child]);
+    const current = queue[i];
+    if (targets.has(current)) {
+      const path = [];
+      for (let node = current; node !== null; node = parent.get(node)) path.push(node);
+      return path.reverse();
+    }
+    for (const child of children.get(current) ?? []) {
+      if (!parent.has(child)) {
+        parent.set(child, current);
+        queue.push(child);
       }
+    }
   }
   return null;
 }
